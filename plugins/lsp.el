@@ -42,6 +42,7 @@
     (rust-mode . lsp-rust)
     (rust-ts-mode . lsp-rust)
     (zig-mode . lsp-zig)
+    (jai-mode . my-jai)
     (lua-mode . lsp-lua)
     (lua-ts-mode . lsp-lua)
     (swift-mode . lsp-sourcekit)

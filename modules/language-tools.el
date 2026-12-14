@@ -5,6 +5,7 @@
   "Directory containing the pinned Node-based language tools.")
 
 (dolist (directory (list (expand-file-name "node_modules/.bin" my-language-tools-directory)
+                         (expand-file-name "bin" my-language-tools-directory)
                          (expand-file-name "~/.cargo/bin")
                          (expand-file-name "~/go/bin")))
   (when (file-directory-p directory)
@@ -19,6 +20,7 @@
     (my-kotlin-lsp :servers (kotlin-jetbrains) :commands ("kotlin-lsp"))
     (lsp-rust :servers (rust-analyzer) :commands ("rust-analyzer"))
     (lsp-zig :servers (zls) :commands ("zls"))
+    (my-jai :servers (jails) :commands ("jails"))
     (lsp-lua :servers (lua-language-server) :commands ("lua-language-server"))
     (lsp-javascript :servers (ts-ls) :commands ("typescript-language-server"))
     (lsp-volar :servers (ts-ls vue-semantic-server)

@@ -32,6 +32,8 @@
            ("C-x C-b" . my/list-buffers-focus)
            ("C-M-<tab>" . my/list-buffers-focus)
            ("M-<return>" . delete-other-windows)
+           ("<f5>" . compile)
+           ("<f6>" . recompile)
            ))
   (keymap-global-set (car binding) (cdr binding)))
 
