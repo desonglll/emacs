@@ -34,41 +34,49 @@ The bundled 32-bit entries cannot be read by Apple's older ncurses."
              (expand-file-name directory)
            (file-truename directory))))))
 
+(defun my-terminal-process (buffer)
+  "Return the lifecycle process associated with terminal BUFFER, or nil."
+  (with-current-buffer buffer
+    (or (and (boundp 'ghostel--process)
+             (processp ghostel--process)
+             ghostel--process)
+        (get-buffer-process buffer))))
+
 (defun my-terminal-buffers (&optional root)
-  "Return Eat sessions belonging to ROOT, or all sessions when ROOT is nil."
+  "Return Ghostel sessions belonging to ROOT, or all sessions when ROOT is nil."
   (seq-filter (lambda (buffer)
                 (with-current-buffer buffer
-                  (and (derived-mode-p 'eat-mode)
+                  (and (derived-mode-p 'ghostel-mode)
                        (or (null root) (equal my-terminal-project-root root)))))
               (buffer-list)))
 
 (defun my-terminal-find-buffer (root)
   "Return the most recently used live terminal belonging to ROOT."
   (seq-find (lambda (buffer)
-              (when-let* ((process (get-buffer-process buffer)))
+              (when-let* ((process (my-terminal-process buffer)))
                 (process-live-p process)))
             (my-terminal-buffers root)))
 
 (defun my-terminal-show (root &optional buffer)
-  "Show BUFFER in the terminal panel, or start a new session at ROOT.
+  "Show BUFFER in the terminal panel, or start a new Ghostel session at ROOT.
 Displaying a finished session preserves its output without restarting it."
-  (require 'eat)
+  (require 'ghostel)
   (let* ((origin (if (window-parameter nil 'window-side)
                      (or (window-parameter nil 'my-terminal-origin)
                          (get-mru-window nil nil t))
                    (selected-window)))
          (default-directory root)
-         (eat-buffer-name
-          (generate-new-buffer-name
-           (format "*eat:%s*"
-                   (file-name-nondirectory (directory-file-name root)))))
-         (display-buffer-overriding-action
+         (panel-action
           `((display-buffer-in-side-window)
             (side . bottom) (slot . 0)
             (window-height . ,my-terminal-panel-height)))
+         (buffer-name
+          (generate-new-buffer-name
+           (format "*ghostel:%s*"
+                   (file-name-nondirectory (directory-file-name root)))))
          (terminal (if buffer
-                       (progn (pop-to-buffer buffer) buffer)
-                     (eat-other-window))))
+                       (progn (pop-to-buffer buffer panel-action) buffer)
+                     (ghostel-create buffer-name panel-action))))
     (with-current-buffer terminal
       (setq-local my-terminal-project-root root))
     (select-window (get-buffer-window terminal (selected-frame)))
@@ -79,7 +87,7 @@ Displaying a finished session preserves its output without restarting it."
   "Show or hide the current project's terminal panel.
 With prefix NEW-SESSION, start another terminal in the same project."
   (interactive "P")
-  (require 'eat)
+  (require 'ghostel)
   (let* ((root (my-terminal-context-directory))
          (buffer (unless new-session (my-terminal-find-buffer root)))
          (window (and buffer (get-buffer-window buffer (selected-frame)))))
@@ -92,9 +100,9 @@ With prefix NEW-SESSION, start another terminal in the same project."
 (defun my-terminal-annotation (buffer)
   "Describe BUFFER's process state and current shell directory."
   (with-current-buffer buffer
-    (let ((process (get-buffer-process buffer)))
+    (let ((process (my-terminal-process buffer)))
       (format "  %-8s %s"
-              (if process (process-status process) 'exited)
+              (if (and process (process-live-p process)) 'run 'exited)
               (abbreviate-file-name default-directory)))))
 
 (defun my-terminal-select (&optional all-projects)
@@ -121,13 +129,24 @@ With prefix NEW-SESSION, start another terminal in the same project."
 (defun my-terminal-rename ()
   "Give the current terminal a recognizable name without changing its project."
   (interactive)
-  (unless (derived-mode-p 'eat-mode) (user-error "Select a terminal first"))
+  (unless (derived-mode-p 'ghostel-mode) (user-error "Select a terminal first"))
   (let ((name (string-trim (read-string "Terminal name: "))))
     (when (string-empty-p name) (user-error "Terminal name cannot be empty"))
-    (rename-buffer (format "*eat:%s*" name) t)))
+    (rename-buffer (format "*ghostel:%s*" name) t)))
+
+(defun my-terminal-init-project-root ()
+  "Record the initial project identity for a Ghostel session."
+  (unless my-terminal-project-root
+    (setq-local my-terminal-project-root (my-terminal-context-directory))))
+
+(add-hook 'ghostel-mode-hook #'my-terminal-init-project-root)
+
+(keymap-global-set "C-c t t" #'my-terminal-toggle)
+(keymap-global-set "C-c t s" #'my-terminal-select)
+(keymap-global-set "C-c t r" #'my-terminal-rename)
 
 (defun my-terminal-buffer-setup ()
-  "Keep the terminal grid free of editor overlays and automatic popups."
+  "Keep Eat buffers free of editor overlays and automatic popups."
   (setq-local line-spacing nil
               global-hl-line-mode nil
               show-trailing-whitespace nil
@@ -137,9 +156,6 @@ With prefix NEW-SESSION, start another terminal in the same project."
 
 (my-use-package! eat
   :commands (eat eat-other-window eat-project)
-  :bind (("C-c t t" . my-terminal-toggle)
-         ("C-c t s" . my-terminal-select)
-         ("C-c t r" . my-terminal-rename))
   :hook (eat-mode . my-terminal-buffer-setup)
   :custom
   (eat-kill-buffer-on-exit nil)

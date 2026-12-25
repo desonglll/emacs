@@ -67,6 +67,7 @@
 
 (dolist (hook '(eshell-mode-hook
                 eat-mode-hook
+                ghostel-mode-hook
                 shell-mode-hook
                 term-mode-hook
                 vterm-mode-hook

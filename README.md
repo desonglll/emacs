@@ -108,7 +108,7 @@ Emacs build with Tree-sitter support and run
 - `modules/kotlin-lsp.el`: JetBrains Kotlin language server client.
 - `modules/theme-selection.el`: switch color themes and remember the selection.
 - `tools/language-tools/`: pinned npm manifest and lockfile for language tools.
-- `plugins/terminal.el`: project-scoped Eat sessions and bottom-panel behavior.
+- `plugins/terminal.el`: project-scoped Ghostel bottom-panel sessions and Eat fallback settings.
 - `plugins/ghostel.el`: Ghostel terminal commands and native module storage.
 - `plugins/dired.el`: asynchronous Git status for Dired and Dirvish.
 - `plugins/diagnostics.el`: Flycheck diagnostics, error lists, and checking policy.
@@ -448,26 +448,28 @@ native module loaded successfully, and both checks in `tests/ghostel-tests.el`
 passed using real local shells. They covered input/output, colored text, copying,
 terminal key bindings/grouping, clean terminal layout, and zsh directory tracking.
 
-`C-c t t` toggles an Eat panel along the bottom, using about 30% of the frame
-height. The panel reuses the most recent terminal for the current project,
-starting in its root directory; outside a project it uses the current
+`C-c t t` toggles a Ghostel panel along the bottom, using about 30% of the frame
+height. The panel reuses the most recent live Ghostel terminal for the current
+project, starting in its root directory; outside a project it uses the current
 directory. Sessions are identified by the full root path, so projects with
 the same name remain separate. Hiding the panel preserves the shell and any
 running jobs and returns focus to the editor. Switching projects can replace
 the visible panel while keeping the previous project's session running.
 
-Use `C-u C-c t t` to create another session for the current project.
+Use `C-u C-c t t` to create another Ghostel session for the current project.
 `C-c t s` selects a project terminal, with its process status and shell
 directory shown alongside its name; `C-u C-c t s` lists all projects.
 Inside a terminal, `C-c t r` renames the session without changing its project.
-Finished sessions remain selectable for reading their output; selecting one
-does not restart the shell. The panel toggle reuses a live session or starts
-a new one when none is running.
-`M-x eat` retains Eat's ordinary full-window command. `C-c C-e` switches
-to Emacs navigation and selection; `C-c C-j` resumes terminal input.
-The panel toggle works in both of these modes. In raw char mode, use
-`M-RET` to return to semi-char mode first. Terminal buffers have no line
-numbers, extra line spacing, current-line overlay, or automatic Company popup.
+Finished sessions remain selectable for reading their output
+(`ghostel-kill-buffer-on-exit` is `nil`); selecting one does not restart the
+shell. The panel toggle reuses a live session or starts a new one when none is
+running.
+`C-c t g` opens a full-window Ghostel session, and `M-x eat` remains available
+if you explicitly need Eat. In Ghostel, `C-c C-t` enters copy mode, `C-c C-e`
+enters Emacs mode, and `C-c C-j` resumes semi-char terminal input; `C-c t t`,
+`C-c t s`, and `C-c t r` stay available in these modes. Terminal buffers have
+no line numbers, extra line spacing, current-line overlay, or automatic Company
+popup.
 
 Select output with the mouse, then use `M-w` or `s-c` (Command-C) to copy.
 These bindings work in semi-char mode as well as Emacs mode; copied Chinese
