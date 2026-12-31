@@ -188,6 +188,12 @@ The picker and confirmation use English: `Theme: ` and `Theme switched: nord`.
 | --- | --- |
 | `gruber-darker` | Original muted charcoal interface (default) |
 | `nord` | Official Nord theme, with arctic blue-gray colors |
+| `gruvbox-dark-medium` | Retro groove dark theme, default contrast |
+| `gruvbox-dark-soft` | Retro groove dark theme, softer background contrast |
+| `gruvbox-dark-hard` | Retro groove dark theme, higher background contrast |
+| `gruvbox-light-medium` | Retro groove light theme, default contrast |
+| `gruvbox-light-soft` | Retro groove light theme, softer background contrast |
+| `gruvbox-light-hard` | Retro groove light theme, higher background contrast |
 | `doom-one` | One Dark, with balanced syntax colors |
 | `doom-nord` | Cool blue-gray dark theme |
 | `doom-gruvbox` | Warm, earthy dark theme |
@@ -198,6 +204,9 @@ The picker and confirmation use English: `Theme: ` and `Theme switched: nord`.
 The Doom variants come from [Doom Themes](https://github.com/doomemacs/themes).
 `nord` comes from the official [Nord Emacs](https://github.com/nordtheme/emacs)
 repository. Select `nord` with `C-c u t` to use that implementation.
+The `gruvbox-*` variants come from
+[Gruvbox for Emacs](https://github.com/greduan/emacs-theme-gruvbox)
+(`gruvbox-theme`, with `autothemer`). Select any variant with `C-c u t`.
 Verified on 2026-11-05 with Emacs 30.2: all three theme-selection checks passed,
 including Nord activation, removal of Gruber-specific colors when switching,
 saved preferences, and terminal shortcut preservation.

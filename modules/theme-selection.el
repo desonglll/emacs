@@ -5,7 +5,10 @@
   :group 'faces)
 
 (defconst my-theme-choices
-  '(gruber-darker nord doom-one doom-nord doom-gruvbox doom-tokyo-night
+  '(gruber-darker nord
+    gruvbox-dark-medium gruvbox-dark-soft gruvbox-dark-hard
+    gruvbox-light-medium gruvbox-light-soft gruvbox-light-hard
+    doom-one doom-nord doom-gruvbox doom-tokyo-night
     modus-vivendi modus-operandi)
   "Themes offered by `my-select-theme'.")
 

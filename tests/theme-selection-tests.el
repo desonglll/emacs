@@ -37,6 +37,15 @@
       (my-load-theme original)
       (delete-directory directory t))))
 
+(ert-deftest my-theme-choices-include-official-gruvbox-variants ()
+  (dolist (theme '(gruvbox-dark-medium gruvbox-dark-soft gruvbox-dark-hard
+                   gruvbox-light-medium gruvbox-light-soft gruvbox-light-hard))
+    (should (memq theme my-theme-choices))
+    (let ((theme-file (locate-file (format "%s-theme.el" theme)
+                                   custom-theme-load-path)))
+      (should theme-file)
+      (should (string-match-p "/gruvbox-theme/" theme-file)))))
+
 (ert-deftest my-theme-binding-keeps-terminal-shortcuts ()
   (should (eq (key-binding (kbd "C-c u t")) #'my-select-theme))
   (should (eq (key-binding (kbd "C-c t t")) #'my-terminal-toggle))

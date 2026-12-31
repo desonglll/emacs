@@ -63,6 +63,9 @@
 (package! nord-theme
   :type git :host github :repo "nordtheme/emacs"
   :local-repo "nord-theme")
+(package! gruvbox-theme
+  :type git :host github :repo "greduan/emacs-theme-gruvbox"
+  :local-repo "gruvbox-theme")
 (package! dirvish)
 (package! imenu-list)
 (package! treemacs)
