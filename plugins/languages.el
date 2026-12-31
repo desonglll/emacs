@@ -20,6 +20,11 @@
 (my-use-package! go-mode
   :mode "\\.go\\'")
 
+(load (expand-file-name "jai.el" my-modules-directory) nil 'nomessage)
+
+(my-use-package! jai-mode
+  :mode "\\.jai\\'")
+
 (my-use-package! kotlin-mode
   :mode "\\.kts?\\'")
 

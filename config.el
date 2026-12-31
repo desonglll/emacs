@@ -18,7 +18,7 @@
       require-final-newline t
       ;; tab-always-indent 'complete
       read-process-output-max (* 1024 1024))
-
+(setq compilation-scroll-output t)
 (set-language-environment "UTF-8")
 (prefer-coding-system 'utf-8-unix)
 (set-default-coding-systems 'utf-8-unix)

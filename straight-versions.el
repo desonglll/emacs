@@ -46,6 +46,7 @@
  ("imenu-list" . "76f2335ee6f2f066d87fe4e4729219d70c9bc70d")
  ("indent-bars" . "afc98cb156ef03df4c28968d48790b79e3d1210d")
  ("inheritenv" . "b9e67cc20c069539698a9ac54d0e6cc11e616c6f")
+ ("jai-mode" . "993c9bca2c885f26d4ba1d2902e263969466f514")
  ("just-mode.el" . "5513ab0350d2701a94deb8cafef57d3c369a5e9b")
  ("kotlin-mode" . "fddd747e5b4736e8b27a147960f369b86179ddff")
  ("let-alist" . "a331a39b02da002c6c570c4960106454f88a99a5")

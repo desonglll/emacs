@@ -608,6 +608,7 @@ an install prompt; `M-x my-language-tools-check` reports the available paths.
 | Kotlin / Kotlin scripts | kotlin-mode | `kotlin-lsp` | `ktlint` |
 | Rust | rust-ts-mode | `rust-analyzer` | Rust Analyzer with `rustfmt` |
 | Zig / ZON | zig-mode | `zls` | `zig fmt` |
+| Jai | jai-mode | `jails` | — |
 | Lua | lua-ts-mode / lua-mode | `lua-language-server` | — |
 | C / C++ | c-ts-mode / c++-ts-mode | `clangd` | `clang-format` |
 | Python | python-ts-mode | `pyright-langserver` | `black` |

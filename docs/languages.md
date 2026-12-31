@@ -16,6 +16,7 @@ choose binaries for the platform where Emacs itself runs.
 | Java | Install [Eclipse JDT LS](https://github.com/eclipse-jdtls/eclipse.jdt.ls#installation) with its required JDK. Put its `jdtls` launcher on `PATH`. |
 | Kotlin | Choose a [JetBrains standalone release](https://github.com/Kotlin/kotlin-lsp/releases) with a launcher that supports `kotlin-lsp --stdio`, and follow that release's runtime requirements. Install [ktlint](https://github.com/ktlint/ktlint/releases) for formatting. |
 | Zig | Install [Zig](https://ziglang.org/download/) and the compatible [ZLS release](https://github.com/zigtools/zls/releases). |
+| Jai | Use your Jai beta compiler and a [Jails release](https://github.com/SogoCZE/Jails/releases). Put `jails` on `PATH` or in `var/language-tools/bin/`. |
 | Lua | Use the [LuaLS release](https://github.com/LuaLS/lua-language-server/releases), with `lua-language-server` on `PATH`. |
 | C / C++ | Install [clangd](https://clangd.llvm.org/installation) and [clang-format](https://clang.llvm.org/docs/ClangFormat.html) from your distro or LLVM. |
 | Python | Install Python, [Pyright](https://github.com/microsoft/pyright#installation), and [Black](https://black.readthedocs.io/en/stable/getting_started.html). Pyright is configured to use `python3`. If your Windows installation provides `python.exe`, set `lsp-pyright-python-executable-cmd` to `"python"` in `local.el`. |
@@ -40,7 +41,8 @@ needs a proxy, pass it to this installation only:
 ./scripts/setup-language-tools --https-proxy=http://127.0.0.1:7897
 ```
 
-`~/go/bin`, `~/.cargo/bin`, and the local Node executable directory are
+`~/go/bin`, `~/.cargo/bin`, and the local Node and native executable directories
+(`var/language-tools/node_modules/.bin/` and `var/language-tools/bin/`) are
 added to Emacs's tool path at startup when present. If Go uses a different
 `GOBIN`, add that directory to `PATH`. Envrc can provide project-specific
 paths. Start Emacs with the updated environment and run
@@ -80,6 +82,24 @@ paths. Start Emacs with the updated environment and run
 - **Zig:** `zig-mode` handles `.zig` source and `.zon` package manifests. ZLS
   supplies completion, navigation, diagnostics, rename, inlay hints, and code
   actions. `zig fmt` formats saves; manifests are passed its `--zon` flag.
+- **Jai:** `.jai` files use [jai-mode](https://github.com/valignatev/jai-mode)
+  for highlighting, nested comments, Imenu, and four-space indentation;
+  `.editorconfig` can override indentation. Jails supplies completion, definition
+  navigation, signature help, hover, and compiler diagnostics through the existing
+  Company/Xref/Flycheck setup. No automatic formatter is configured for Jai.
+  The compiler is discovered as `jai-macos`, `jai-linux`, `jai.exe`, or `jai`
+  on `PATH`; symlinks resolve to the actual installation. Alternatively set
+  `my-jai-install-directory` in `local.el` to the directory containing `bin/`
+  and `modules/`, not to the compiler executable.
+  Jails is experimental: support for new Jai beta syntax may lag the compiler.
+  Install the appropriate upstream Jails binary as `jails` (`jails.exe` on
+  Windows). This Mac uses Jails v0.2.22's `jails-darwin-arm64` in
+  `var/language-tools/bin/jails`, verified against the release SHA-256
+  `cd2e92f5f0574eaf6cb55c5332287d7465ed2c74065e8b0dde9ccc70d6f40631`.
+  Jails supports a project-root `jails.json`, also recognized by Emacs without
+  Git. For a simple project, use `{"roots":["main.jai"],"build_root":"main.jai"}`;
+  adjust the entry points for your project. Compiler diagnostics invoke Jai's
+  metaprogramming pipeline, so only enable LSP in trusted Jai projects.
 - **Lua:** `.lua` files use `lua-ts-mode` when its grammar is installed, with
   `lua-mode` as the built-in fallback in Emacs 31. Both automatically connect to
   LuaLS (`lua-language-server`) for completion, navigation, diagnostics, rename,
@@ -206,6 +226,17 @@ These start the installed servers, request document symbols, verify diagnostics
 for deliberately invalid code, and exercise Java/Rust formatting. They do not
 open or build user projects. They are separate from ordinary configuration
 checks because they require the external toolchains.
+
+Jai checks are in `tests/jai-tests.el`. Run that file with the focused batch
+command above and select `"my-jai-"`. To exclude the real-server check, use
+`(ert-run-tests-batch-and-exit '(and "my-jai-" (not (tag :live))))`.
+The live check uses a temporary project, not user source files.
+
+Verified on 2026-12-07 with Emacs 31.1, Jails v0.2.22, and Jai beta 0.3.002:
+all five focused Jai checks passed, including syntax highlighting, indentation,
+buffer-local compatibility fixes, file/LSP routing, save without a formatter,
+compiler discovery, project detection, and real completion, definition navigation,
+and compiler diagnostics delivered through Flycheck.
 
 Protocol references: [TypeScript language server](https://github.com/typescript-language-server/typescript-language-server),
 [Vue server integration](https://github.com/vuejs/language-tools/discussions/5456),

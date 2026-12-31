@@ -137,6 +137,8 @@
 (package! rust-mode)
 (package! go-mode)
 (package! zig-mode)
+(package! jai-mode
+  :type git :host github :repo "valignatev/jai-mode")
 (package! kotlin-mode)
 (package! swift-mode)
 (package! swift-ts-mode)
